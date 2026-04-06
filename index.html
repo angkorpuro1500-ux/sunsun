@@ -2,118 +2,163 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Glass Login</title>
-
+<title>Login + Cinematic Video</title>
 <style>
-  html, body {
+* {
     margin: 0;
-    height: 100%;
-    overflow: hidden;
-    font-family: Arial;
-  }
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', sans-serif;
+}
 
-  /* VIDEO BACKGROUND */
-  #bgVideo {
-    position: fixed;
+html, body {
     width: 100%;
     height: 100%;
+    overflow: hidden;
+}
+
+body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, #d38b7f, #5c6bc0, #1a1a2e);
+    flex-direction: column;
+}
+
+/* LOGIN BOX (glass blur) */
+.container {
+    width: 350px;
+    padding: 30px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+    text-align: center;
+    color: #fff;
+    transition: opacity 0.5s ease;
+    z-index: 10;
+    position: relative;
+}
+
+.container h2 { letter-spacing: 3px; margin-bottom: 10px; }
+.line { height: 1px; background: rgba(255,255,255,0.3); margin: 15px 0 25px; }
+
+.input-group { margin-bottom: 15px; position: relative; }
+.input-group input {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 8px;
+    border: none;
+    background: rgba(0,0,0,0.4);
+    color: #fff;
+    outline: none;
+}
+
+.row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 14px;
+    margin: 10px 0 20px;
+    color: #ddd;
+}
+.row a { color: #ddd; text-decoration: none; }
+.row a:hover { text-decoration: underline; }
+
+button {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 12px;
+    background: #ff4d4d;
+    color: white;
+    font-weight: bold;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: 0.2s;
+    box-shadow: 0 4px 0 #c0392b;
+}
+button:active { transform: translateY(3px); box-shadow: 0 1px 0 #c0392b; }
+
+/* VIDEO BACKGROUND */
+#bgVideo {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
     object-fit: cover;
     display: none;
     z-index: -1;
-  }
-
-  /* LOGIN GLASS EFFECT */
-  .login-box {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    
-    padding: 30px;
-    width: 260px;
-    color: white;
-    text-align: center;
-
-    /* 🔥 glass effect */
-    background: rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-
-    border-radius: 12px;
-    border: 1px solid rgba(255,255,255,0.2);
-  }
-
-  input {
-    width: 100%;
-    padding: 10px;
-    margin: 10px 0;
-    border: none;
-    outline: none;
-  }
-
-  button {
-    width: 100%;
-    padding: 10px;
-    background: red;
-    color: white;
-    border: none;
-    cursor: pointer;
-  }
+    filter: blur(10px);
+    opacity: 0;
+    transition: opacity 1s ease;
+}
 </style>
 </head>
 
 <body>
 
+<!-- LOGIN BOX -->
+<div class="container" id="loginContainer">
+    <h2>WELCOME</h2>
+    <div class="line"></div>
+
+    <div class="input-group">
+        <input type="text" id="username" placeholder="Username">
+    </div>
+
+    <div class="input-group">
+        <input type="password" id="password" placeholder="Password">
+    </div>
+
+    <div class="row">
+        <label><input type="checkbox"> Remember me</label>
+        <a href="#">Forgot Password?</a>
+    </div>
+
+    <button onclick="login()">LOGIN</button>
+</div>
+
 <!-- VIDEO -->
 <video id="bgVideo" autoplay muted></video>
 
-<!-- LOGIN -->
-<div class="login-box" id="loginBox">
-  <h2>Login</h2>
-  <input type="text" id="user" placeholder="Username">
-  <input type="password" id="pass" placeholder="Password">
-  <button onclick="login()">Login</button>
-</div>
-
 <script>
-  const videos = ["video1.mp4","video2.mp4","video3.mp4"];
-  let i = 0;
-  let scale = 1;
+const videos = ["video1.mp4","video2.mp4","video3.mp4"]; // ganti dengan file videomu
+let i = 0;
 
-  const video = document.getElementById("bgVideo");
+const video = document.getElementById("bgVideo");
 
-  function playNext() {
+function playNext() {
     video.src = videos[i];
     video.play();
+    video.style.opacity = 0; // fade in
+    setTimeout(() => { video.style.opacity = 1; }, 50);
     i = (i + 1) % videos.length;
-  }
+}
 
-  function login() {
-    const u = document.getElementById("user").value;
-    const p = document.getElementById("pass").value;
+function login() {
+    const user = document.getElementById('username').value;
+    const pass = document.getElementById('password').value;
 
-    if (u !== "" && p !== "") {
-      document.getElementById("loginBox").style.display = "none";
-      video.style.display = "block";
+    if(user && pass) {
+        const container = document.getElementById('loginContainer');
+        container.style.opacity = 0;
 
-      playNext();
-      video.addEventListener("ended", playNext);
+        setTimeout(() => {
+            container.style.display = 'none';
+
+            // tampilkan video full screen
+            video.style.display = "block";
+
+            playNext();
+            video.addEventListener("ended", playNext);
+        }, 500);
     } else {
-      alert("Isi dulu!");
+        alert("Isi username dan password!");
     }
-  }
-
-  // zoom pakai scroll
-  window.addEventListener("wheel", function(e) {
-    if (video.style.display === "block") {
-      if (e.deltaY < 0) scale += 0.1;
-      else {
-        scale -= 0.1;
-        if (scale < 1) scale = 1;
-      }
-      video.style.transform = "scale(" + scale + ")";
-    }
-  });
+}
 </script>
 
 </body>
